@@ -711,14 +711,14 @@ const render=()=>{const cw=st._cw,wide=st._wide;cards.forEach((c,i)=>{const o=wr
 const goTo=t=>{p=t;st.classList.remove('drag');render()};
 const stop=()=>clearInterval(window._ri);
 size();render();
-if(!rm)window._ri=setInterval(()=>{if(!document.body.contains(sec))return stop();goTo(Math.round(p)+1)},4500);
-st.addEventListener('pointerdown',e=>{stop();drag={x:e.clientX,y:e.clientY,p0:p,id:e.pointerId,t:performance.now()};moved=false});
-st.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!moved){if(Math.abs(dx)<6)return;if(Math.abs(dy)>Math.abs(dx)){drag=null;return}moved=true;st.classList.add('drag');try{st.setPointerCapture(drag.id)}catch(_){}}p=drag.p0-dx/(st._cw*.78);render()});
+const start=()=>{stop();if(rm||!document.body.contains(sec))return;window._ri=setInterval(()=>{if(!document.body.contains(sec))return stop();if(document.hidden||drag)return;goTo(Math.round(p)+1)},4500)};const pause=()=>{stop();clearTimeout(window._rt);window._rt=setTimeout(start,6000)};start();
+st.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,p0:p,id:e.pointerId,t:performance.now()};moved=false});
+st.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!moved){if(Math.abs(dx)<6)return;if(Math.abs(dy)>Math.abs(dx)){drag=null;return}moved=true;pause();st.classList.add('drag');try{st.setPointerCapture(drag.id)}catch(_){}}p=drag.p0-dx/(st._cw*.78);render()});
 const up=e=>{if(!drag)return;if(moved){const v=(e.clientX-drag.x)/Math.max(1,performance.now()-drag.t),b=Math.round(drag.p0);let t=Math.round(p);if(Math.abs(v)>.35&&t===b)t=b+(v<0?1:-1);goTo(t)}drag=null};
 st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
-st.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false;return}const c=e.target.closest('.czc');if(c&&!c.classList.contains('on')){e.preventDefault();e.stopPropagation();stop();goTo(p+wrap(cards.indexOf(c)-p))}},true);
-st.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();stop();goTo(Math.round(p)+(e.key==='ArrowRight'?1:-1))}});
-st.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();stop();const now=performance.now();if(now-busy<550||Math.abs(e.deltaX)<8)return;busy=now;goTo(Math.round(p)+(e.deltaX>0?1:-1))},{passive:false});
+st.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false;return}const c=e.target.closest('.czc');if(c&&!c.classList.contains('on')){e.preventDefault();e.stopPropagation();pause();goTo(p+wrap(cards.indexOf(c)-p))}},true);
+st.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();pause();goTo(Math.round(p)+(e.key==='ArrowRight'?1:-1))}});
+st.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();pause();const now=performance.now();if(now-busy<550||Math.abs(e.deltaX)<8)return;busy=now;goTo(Math.round(p)+(e.deltaX>0?1:-1))},{passive:false});
 sec._re=()=>{size();render()};
 if(!window._czr){window._czr=1;addEventListener('resize',()=>{const s2=document.querySelector('.cmz');s2&&s2._re&&s2._re()})}}
 const THM={
